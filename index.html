@@ -72,8 +72,8 @@
   .chip.on .n{color:rgba(255,255,255,.62)}
   .chip.series.on{background:var(--brand);border-color:var(--brand)}
 
-  .meta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px 0 10px}
-  .metaL{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .meta{display:flex;align-items:center;justify-content:space-between;gap:6px 8px;flex-wrap:wrap;margin:14px 0 10px}
+  .metaL{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 auto}
   .stsum{font-size:11.5px;color:var(--ink-3);font-weight:600;white-space:normal;line-height:1.45}
   .stsum b{color:var(--ink-2);font-weight:800}
   .stsum b.on{color:var(--brand)}
@@ -81,9 +81,13 @@
   .stsum .stps{color:#5c5568;font-weight:800}
   .meta .cnt{font-size:12.5px;color:var(--ink-3)}
   .meta .cnt b{color:var(--ink);font-weight:800;font-size:14px}
-  .toggle{border:1px solid var(--line);background:#fff;border-radius:9px;padding:6px 10px;font-size:11.5px;
-    font-weight:700;color:var(--ink-2)}
-  .toggle.on{background:#f1eef5;border-color:#ded6ea}
+  .soldtgl{display:inline-flex;align-items:center;gap:7px;flex:0 0 auto;border:1px solid var(--line);
+    background:#fff;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:700;color:var(--ink-2);
+    cursor:pointer;user-select:none;white-space:nowrap;transition:.15s}
+  .soldtgl:hover{border-color:#c9c1d6}
+  .soldtgl input{width:15px;height:15px;margin:0;accent-color:var(--brand);cursor:pointer;flex:0 0 auto}
+  .soldtgl.on{background:#f1eef5;border-color:#ded6ea;color:var(--ink)}
+  .empty .emptyhint{display:inline-block;margin-top:8px;font-size:11.5px;color:var(--ink-3)}
 
   /* grid */
   .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -297,7 +301,7 @@
       <div class="cnt" id="count"></div>
       <div class="stsum" id="stsum"></div>
     </div>
-    <button class="toggle" id="soldT">판매완료·예약중 숨기기</button>
+    <label class="soldtgl on" id="soldTWrap" for="soldT" title="판매완료된 상품은 목록에서 빼고 보여줍니다. 체크를 풀면 판매완료 상품까지 모두 보입니다."><input type="checkbox" id="soldT" checked>판매완료 제외</label>
   </div>
   <div class="grid" id="grid"></div>
 
@@ -308,7 +312,7 @@
        · 팝업 특전 포카는 세트 할인 없이 장당 가격이고, <b>불꽃놀이 버전 2장</b>은 아주 귀한 카드라 <b>장당 15,000원</b>, <b>특수카드 2종(#21·#40)</b>은 <b>장당 10,000원</b>이에요.<br>
        · <b>#44 포토카드</b>는 마젠타가 2장 들어 있는 페이지라 마젠타 2장이 모두 판매완료됐고, 지금은 <b>쵸단·시연 2장</b>만 낱장(장당 1,500원)으로 판매해요.<br>
        · <b>잡화</b>(반다나 25,000원 · 손수건 12,000원 · 락케이션 디오라마 30,000원 · 와인 특전 4종 세트 30,000원)는 단품 가격이고, 아크릴 스탠드는 2종 일괄 40,000원 · 4개 세트 60,000원이에요.<br>
-      · <b>판매완료</b>는 거래가 끝난 상품이라 담기지 않아요. 카드 위의 <b>마젠타 판매완료</b> 표시는 그 카드의 마젠타만 판매완료된 상태라, 같은 카드의 쵸단·히나·시연은 3장 일괄(4,000원) 또는 낱장(장당 1,500원)으로 담을 수 있어요.<br>
+      · <b>판매완료</b>는 거래가 끝난 상품이라 담기지 않고, 기본으로 목록에서도 빠져 있어요. 위의 <b>‘판매완료 제외’</b> 체크를 풀면 팔린 상품까지 모두 볼 수 있어요. 카드 위의 <b>마젠타 판매완료</b> 표시는 그 카드의 마젠타만 판매완료된 상태라, 같은 카드의 쵸단·히나·시연은 3장 일괄(4,000원) 또는 낱장(장당 1,500원)으로 담을 수 있어요.<br>
        · 사진과 실물 색감은 조명 때문에 조금 다를 수 있어요. 궁금한 건 편하게 물어봐 주세요.</p>
     <p class="sig" id="sig">QWER 굿즈 정리 판매 · 마지막 수정 2026.11.29</p>
   </footer>
@@ -344,7 +348,7 @@ const CATS = [
 const MEMS = ['전체','쵸단','마젠타','히나','시연','단체·유닛'];
 const SERS = ['전체','MANITO',"Algorithm's Blossom",'마운틴듀 콜라보','팝업 특전','응원 피켓','기타'];
 
-let fcat='전체', fmem='전체', fser='전체', q='', hideSold=false;
+let fcat='전체', fmem='전체', fser='전체', q='', hideSold=true;   // 기본: 판매완료 상품은 목록에서 제외
 let curIdx=-1, cart=[];   // cart: {no, name, opt, unit, qty}
 
 const $ = s => document.querySelector(s);
@@ -394,7 +398,7 @@ function list(){
   if(fcat!=='전체') a = a.filter(g=>g.cat===fcat);
   if(fmem!=='전체') a = a.filter(g=>g.mem.includes(fmem) && !soldOffOf(g).includes(fmem));
   if(fser!=='전체') a = a.filter(g=>g.series===fser);
-  if(hideSold) a = a.filter(g=>!g.sold && !g.hold);
+  if(hideSold) a = a.filter(g=>!g.sold);   // 예약중은 표시(배지로 안내), 판매완료만 제외
   if(q){
     const t = q.toLowerCase().replace(/\s+/g,'');
     a = a.filter(g=>{
@@ -465,7 +469,8 @@ function cardHtml(g){
 function render(){
   const a = list();
   $('#grid').innerHTML = a.length ? a.map(cardHtml).join('')
-    : `<div class="empty">조건에 맞는 상품이 없어요.<br>필터를 하나씩 풀어보세요.</div>`;
+    : `<div class="empty">조건에 맞는 상품이 없어요.<br>필터를 하나씩 풀어보세요.${hideSold && nSold
+        ? `<br><span class="emptyhint">판매완료 상품은 위의 <b>‘판매완료 제외’</b> 체크를 풀면 볼 수 있어요.</span>` : ''}</div>`;
   $('#count').innerHTML = `<b>${a.length}</b>개 상품` +
     (a.length!==GOODS.length?` <span style="color:#b3adbd">/ 전체 ${GOODS.length}</span>`:'');
   $('#grid').querySelectorAll('.card').forEach(el=>{
@@ -718,14 +723,16 @@ $('#stsum').innerHTML = `판매중 <b class="on">${nOn}</b>`
   + (nPart ? ` <span class="stps">· 일부 판매완료 ${nPart}</span>` : '')
   + ` · 판매완료 <b>${nSold}</b>`
   + (nHold ? ` · 예약중 <b>${nHold}</b>` : '');
-const soldWord = nHold ? '판매완료·예약중' : '판매완료';
-$('#soldT').textContent = soldWord + ' 숨기기';
-$('#soldT').onclick = () => {
-  hideSold = !hideSold;
-  $('#soldT').classList.toggle('on', hideSold);
-  $('#soldT').textContent = soldWord + (hideSold ? ' 보기' : ' 숨기기');
+const syncSoldTgl = () => {
+  $('#soldT').checked = hideSold;
+  $('#soldTWrap').classList.toggle('on', hideSold);
+};
+$('#soldT').onchange = e => {
+  hideSold = e.target.checked;
+  syncSoldTgl();
   render();
 };
+syncSoldTgl();   // 첫 로드: 체크됨(판매완료 제외) 상태로 시작
 $('#barBtn').onclick = openQuote;
 $('#subline').textContent = `응원 피켓 · 포토카드 · ID카드 · 네컷사진 · 잡화 · 총 ${GOODS.length}개`;
 renderFilters(); render(); renderBar();
