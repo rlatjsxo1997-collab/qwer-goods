@@ -564,7 +564,7 @@ function openModal(i){
         <dt>구성</dt><dd>${g.cards}${g.catkey==='pk'?'장 (종)':g.catkey==='et'?'개':'장'}${isPartSold(g)?` (현재 ${setMemsOf(g).length}장 구매 가능)`:(g.opts?` · ${g.opts[0].label}`:'')}${posNote?' · '+posNote:''}</dd>
         <dt>거래</dt><dd>정릉동 직거래 / 반값택배 선불 2,000원</dd>
       </dl>
-      ${isPartSold(g)?(g.set?`<div class="psoldnote">이 포토카드의 <b>${soldText(g)}는 판매완료</b>됐어요 — ${soldText(g)} 빼고 ${withJosa(setMemsOf(g))} <b>${setMemsOf(g).length}장 한 번에 ${won(g.set)}원</b>에 담을 수 있어요. 낱장은 장당 ${won(g.unit)}원입니다.</div>`:`<div class="psoldnote">이 포토카드의 <b>${soldText(g)}가 판매완료</b>됐어요 — 세트 할인은 빠지고, 남은 ${withJosa(setMemsOf(g))} <b>낱장(장당 ${won(g.unit)}원)</b>으로만 담을 수 있어요.</div>`):''}
+      ${isPartSold(g)?(g.set?`<div class="psoldnote">판매완료 멤버는 <b>${soldText(g)}</b>예요 — ${soldText(g)} 빼고 ${withJosa(setMemsOf(g))} <b>${setMemsOf(g).length}장 한 번에 ${won(g.set)}원</b>에 담을 수 있어요. 낱장은 장당 ${won(g.unit)}원입니다.</div>`:`<div class="psoldnote">판매완료 멤버는 <b>${soldText(g)}</b>(2장)예요 — 세트 할인은 빠지고, 남은 ${withJosa(setMemsOf(g))} <b>낱장(장당 ${won(g.unit)}원)</b>으로만 담을 수 있어요.</div>`):''}
       ${(g.sold||g.hold)?'':`<div class="opts" id="opts">${optBtns(g)}</div>
       <div class="cta">
         <button class="primary" id="addBtn">견적에 담기</button>
@@ -601,6 +601,7 @@ function closeModal(){ $('#ovl').classList.remove('open'); }
 /* ── 견적(카트) ───────────────────────── */
 function defaultOpt(g){
   if(g.opts) return [g.opts[0].label, g.opts[0].unit];
+  if(g.catkey==='et') return ['단품', g.unit];
   if(g.catkey==='pk') return ['개', g.unit];
   if(g.set) return [setLabelOf(g), g.set];
   return ['낱장', g.unit];
