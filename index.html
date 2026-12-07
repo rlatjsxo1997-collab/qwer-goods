@@ -366,6 +366,7 @@ const memText = a => {           /* ['마젠타','마젠타'] → '마젠타 2�
   return Object.keys(c).map(m=>c[m]>1 ? `${m} ${c[m]}장` : m).join('·');
 };
 const soldText = g => memText(soldOffOf(g));
+const copulaTail = t => { const c=(t||'').slice(-1).charCodeAt(0); const jong = c>=0xAC00&&c<=0xD7A3 ? (c-0xAC00)%28!==0 : false; return jong?'이에요':'예요'; };
 const holdText = g => memText(holdOffOf(g));
 const isPartSold = g => !g.sold && !g.hold && soldOffOf(g).length > 0;
 const isPartHold = g => !g.sold && !g.hold && holdOffOf(g).length > 0;
@@ -589,7 +590,7 @@ function openModal(i){
         <dt>구성</dt><dd>${g.cards}${g.catkey==='pk'?'장 (종)':g.catkey==='et'?'개':'장'}${isPart(g)?` (현재 ${buyMemsOf(g).length}장 구매 가능)`:(g.opts?` · ${g.opts[0].label}`:'')}${posNote?' · '+posNote:''}</dd>
         <dt>거래</dt><dd>정릉동 직거래 / 반값택배 선불 2,000원</dd>
       </dl>
-      ${isPart(g)?`<div class="psoldnote">${isPartSold(g)?`판매완료 멤버는 <b>${soldText(g)}</b>예요. `:''}${isPartHold(g)?`<b>${holdText(g)}</b>은 예약중이라 지금 담을 수 없어요. `:''}${(g.set&&buyMemsOf(g).length>1)?`${withJosa(buyMemsOf(g))} <b>${buyMemsOf(g).length}장 한 번에 ${won(g.set)}원</b>에 담을 수 있고, 낱장은 장당 ${won(g.unit)}원입니다.`:`지금 담을 수 있는 건 <b>${buyMemsOf(g).join('·')} 낱장(장당 ${won(g.unit)}원)</b>뿐이에요.`}</div>`:''}
+      ${isPart(g)?`<div class="psoldnote">${isPartSold(g)?`판매완료 멤버는 <b>${soldText(g)}</b>${copulaTail(soldText(g))}. `:''}${isPartHold(g)?`<b>${holdText(g)}</b>은 예약중이라 지금 담을 수 없어요. `:''}${(g.set&&buyMemsOf(g).length>1)?`${withJosa(buyMemsOf(g))} <b>${buyMemsOf(g).length}장 한 번에 ${won(g.set)}원</b>에 담을 수 있고, 낱장은 장당 ${won(g.unit)}원입니다.`:`지금 담을 수 있는 건 <b>${buyMemsOf(g).join('·')} 낱장(장당 ${won(g.unit)}원)</b>뿐이에요.`}</div>`:''}
       ${(g.sold||g.hold)?'':`<div class="opts" id="opts">${optBtns(g)}</div>
       <div class="cta">
         <button class="primary" id="addBtn">견적에 담기</button>
