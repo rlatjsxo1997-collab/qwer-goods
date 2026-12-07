@@ -446,7 +446,7 @@ function priceLabel(g){
     return `${won(g.unit)}<small>원 / 장</small>`;
   }
   if(g.opts) return `${won(g.unit)}<small>원${g.unitTag||' / 개'}</small>`;
-  if(g.set) return `${won(g.set)}<small>원 / 4장</small>`;
+  if(g.set) return `${won(g.set)}<small>원 / ${setMemsOf(g).length}장</small>`;
   return `${won(g.unit)}<small>원${g.unitTag||(g.catkey==='pc'||g.catkey==='id'||g.catkey==='cut'?' / 장':' / 개')}</small>`;
 }
 
@@ -553,7 +553,7 @@ function priceHead(g){
     const alt = g.opts.slice(1).map(x=>`${x.label} ${won(x.unit)}원`).join(' · ');
     return `<b>${won(o.unit)}원</b><span>${o.label} 기준${alt?' · '+alt:''}</span>`;
   }
-  if(g.set) return `<b>${won(g.set)}원</b><span>4장 세트 기준 · 낱장 ${won(g.unit)}원</span>`;
+  if(g.set) return `<b>${won(g.set)}원</b><span>${setMemsOf(g).length}장 세트 기준 · 낱장 ${won(g.unit)}원</span>`;
   return `<b>${won(g.unit)}원</b><span>${priceNote(g)}</span>`;
 }
 function openModal(i){
