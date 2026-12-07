@@ -373,7 +373,7 @@ const isPart = g => isPartSold(g) || isPartHold(g);
 const setLabelOf = g => g.setLabel || '4장 세트';
 const setMemsOf = g => g.setMems || g.mem;
 const setCountOf = g => g.setMems ? g.setMems.length : g.cards;   /* 세트를 이루는 장수 */
-const buyMemsOf = g => setMemsOf(g).filter(m => !holdOffOf(g).includes(m));   /* 지금 살 수 있는 멤버 */
+const buyMemsOf = g => setMemsOf(g).filter(m => !holdOffOf(g).includes(m) && !soldOffOf(g).includes(m));   /* 지금 살 수 있는 멤버 */
 function withJosa(arr){          /* '가·나·다' + 은/는 */
   const s = arr.join('·');
   const c = (arr[arr.length-1] || '').slice(-1).charCodeAt(0);
