@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>피클 오피스 · 판트리 환경 점검</title>
+<style>
+  html,body{margin:0;height:100%;background:#f3efe6;font-family:system-ui,sans-serif}
+  #w{width:100%;height:100vh;border:0;display:block}
+  #log{position:fixed;right:8px;bottom:8px;z-index:9;max-width:46vw;max-height:38vh;overflow:auto;
+       background:rgba(30,26,22,.86);color:#f6f1e6;font:11px/1.45 ui-monospace,monospace;
+       padding:8px 10px;border-radius:10px;white-space:pre-wrap}
+</style></head>
+<body>
+<iframe id="w" sandbox="allow-scripts" title="widget"></iframe>
+<pre id="log">판트리 흉내 · 공용 저장소 대기</pre>
+<script>
+  window.STORE = {};
+  window.LOG = [];
+  var logEl = document.getElementById("log");
+  function paint(){
+    logEl.textContent = "받은 요청 " + LOG.length + "건\n"
+      + LOG.slice(-8).map(function(x){ return x.action + " " + (x.key||""); }).join("\n")
+      + "\n\nSTORE: " + JSON.stringify(STORE).slice(0, 600);
+  }
+  window.addEventListener("message", function(e){
+    var d = e.data;
+    if(!d || d.source !== "ai-board-widget") return;
+    LOG.push({action:d.action, key:d.key, requestId:d.requestId, value:d.value});
+    if(d.action === "GET_DATA"){
+      var v = Object.prototype.hasOwnProperty.call(STORE, d.key) ? STORE[d.key] : null;
+      e.source.postMessage({source:"ai-board-host", action:"GET_DATA_RESP",
+        requestId:d.requestId, key:d.key, data:v}, "*");
+    }else if(d.action === "SET_DATA"){
+      STORE[d.key] = d.value;
+      e.source.postMessage({source:"ai-board-host", action:"DATA_SYNC",
+        data:{[d.key]: d.value}}, "*");
+    }
+    paint();
+  });
+  fetch("widget.html", {cache:"no-store"}).then(function(r){ return r.text(); }).then(function(t){
+    document.getElementById("w").srcdoc = t;
+    logEl.textContent = "화면 실음 (" + t.length + " bytes)";
+  });
+</script>
+</body></html>
