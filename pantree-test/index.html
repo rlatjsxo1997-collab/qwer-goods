@@ -14,16 +14,19 @@
 <iframe id="w" sandbox="allow-scripts" title="widget"></iframe>
 <pre id="log">판트리 흉내 · 공용 저장소 대기</pre>
 <script>
-  window.STORE = {};
+  try{ window.STORE = JSON.parse(localStorage.getItem("harness_store")||"{}")||{}; }catch(e){ window.STORE = {}; }
   window.LOG = [];
+  window.ERRS = [];
   var logEl = document.getElementById("log");
   function paint(){
     logEl.textContent = "받은 요청 " + LOG.length + "건\n"
       + LOG.slice(-8).map(function(x){ return x.action + " " + (x.key||""); }).join("\n")
+      + "\nERR: " + JSON.stringify(window.ERRS)
       + "\n\nSTORE: " + JSON.stringify(STORE).slice(0, 600);
   }
   window.addEventListener("message", function(e){
     var d = e.data;
+    if(d && d.__pickle){ if(d.type === "error") window.ERRS.push(String(d.message)); return; }
     if(!d || d.source !== "ai-board-widget") return;
     LOG.push({action:d.action, key:d.key, requestId:d.requestId, value:d.value});
     if(d.action === "GET_DATA"){
@@ -32,6 +35,7 @@
         requestId:d.requestId, key:d.key, data:v}, "*");
     }else if(d.action === "SET_DATA"){
       STORE[d.key] = d.value;
+      try{ localStorage.setItem("harness_store", JSON.stringify(STORE)); }catch(e){}
       e.source.postMessage({source:"ai-board-host", action:"DATA_SYNC",
         data:{[d.key]: d.value}}, "*");
     }
