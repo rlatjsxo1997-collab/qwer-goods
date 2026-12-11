@@ -395,6 +395,7 @@ const allOffOf = g => isPart(g) && holdOffOf(g).length > 0 && buyMemsOf(g).lengt
 const perUnitOf = g => g.unitTag || ((g.catkey==='pc'||g.catkey==='id'||g.catkey==='cut') ? ' / 장' : ' / 개');
 const countNounOf = g => (g.catkey==='et' ? '개' : '장');
 const perWordOf = g => (g.catkey==='et' ? '개당' : '장당');
+const gaJosa = t => { const c=(t||'').slice(-1).charCodeAt(0); const jong = c>=0xAC00&&c<=0xD7A3 ? (c-0xAC00)%28!==0 : false; return jong?'이':'가'; };
 function withJosa(arr){          /* '가·나·다' + 은/는 */
   const s = arr.join('·');
   const c = (arr[arr.length-1] || '').slice(-1).charCodeAt(0);
@@ -615,12 +616,12 @@ function openModal(i){
       <dl class="spec">
         <dt>구분</dt><dd>${g.cat} · ${g.series}</dd>
         <dt>멤버</dt><dd>${g.mem.length?g.mem.join(' · '):'표기 없음'}</dd>
-        <dt>구성</dt><dd>${g.comp? g.comp + (posNote?' · '+posNote:'') : `${g.cards}${g.catkey==='pk'?'장 (종)':g.catkey==='et'?'개':'장'}${isPart(g)?` (현재 ${buyMemsOf(g).length}${countNounOf(g)} 구매 가능)`:(g.opts?` · ${g.opts[0].label}`:'')}${posNote?' · '+posNote:''}`}</dd>
+        <dt>구성</dt><dd>${g.comp? g.comp + (posNote?' · '+posNote:'') : `${g.cards}${g.catkey==='pk'?'장 (종)':g.catkey==='et'?'개':'장'}${isPart(g)?(buyMemsOf(g).length?` (현재 ${buyMemsOf(g).length}${countNounOf(g)} 구매 가능)`:' (예약중)'):(g.opts?` · ${g.opts[0].label}`:'')}${posNote?' · '+posNote:''}`}</dd>
         ${g.stock?`<dt>재고</dt><dd>${g.stock}</dd>`:''}
         <dt>거래</dt><dd>정릉동 직거래 / 반값택배 선불 2,000원</dd>
       </dl>
       ${isPart(g)&&!noBuy?`<div class="psoldnote">${isPartSold(g)?`판매완료 멤버는 <b>${soldText(g)}</b>${copulaTail(soldText(g))}. `:''}${isPartHold(g)?`<b>${holdText(g)}</b>은 예약중이라 지금 담을 수 없어요. `:''}${(g.set&&buyMemsOf(g).length>1)?`${withJosa(buyMemsOf(g))} <b>${buyMemsOf(g).length}${countNounOf(g)} 한 번에 ${won(g.set)}원</b>에 담을 수 있고, 낱장은 ${perWordOf(g)} ${won(g.unit)}원입니다.`:`지금 담을 수 있는 건 <b>${buyMemsOf(g).join('·')} ${g.catkey==='et'?'단품':'낱장'}(${perWordOf(g)} ${won(g.unit)}원)</b>뿐이에요.`}</div>`:''}
-      ${noBuy?`<div class="holdnote">지금 <b>${holdText(g)}</b> 예약중이라 담을 수 있는 상품이 없어요${soldOffOf(g).length?` (${soldText(g)} 판매완료)`:''}. 예약이 성사되면 판매완료로, 취소되면 다시 판매중으로 바뀝니다.</div>`:''}
+      ${noBuy?`<div class="holdnote">지금 <b>${holdText(g)}</b>${gaJosa(holdText(g))} 예약중이라 담을 수 있는 상품이 없어요${soldOffOf(g).length?` (${soldText(g)} 판매완료)`:''}. 예약이 성사되면 판매완료로, 취소되면 다시 판매중으로 바뀝니다.</div>`:''}
       ${(g.sold||g.hold||noBuy)?'':`<div class="opts" id="opts">${optBtns(g)}</div>
       <div class="cta">
         <button class="primary" id="addBtn">견적에 담기</button>
@@ -779,7 +780,7 @@ $('#q').oninput = e => {
 $('#qclr').onclick = () => { $('#q').value=''; q=''; $('#searchbox').classList.remove('has'); render(); };
 const nSold = GOODS.filter(g=>g.sold).length;
 const nHold = GOODS.filter(g=>g.hold || allOffOf(g)).length;   /* 전체 예약중 + 남은 멤버가 전부 예약중인 상품 */
-const nPart = GOODS.filter(g=>isPartSold(g)).length;
+const nPart = GOODS.filter(g=>isPartSold(g) && !allOffOf(g)).length;   /* 전부 예약중인 상품은 예약중으로 샌다 */
 const nPartHold = GOODS.filter(g=>isPartHold(g) && buyMemsOf(g).length>0).length;
 const nOn = GOODS.filter(g=>!g.sold && !g.hold && !isPart(g)).length;
 $('#stsum').innerHTML = `판매중 <b class="on">${nOn}</b>`
